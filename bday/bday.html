@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 💜</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Trebuchet MS',sans-serif;
+}
+
+body{
+    background:black;
+    color:white;
+    overflow-x:hidden;
+}
+
+.screen{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+}
+
+.hidden{
+    display:none;
+}
+
+/* PAGE 1 */
+
+.title{
+    font-size:4rem;
+    color:#c084fc;
+    text-shadow:0 0 20px #a855f7;
+    margin-bottom:15px;
+}
+
+#typewriter{
+    margin-bottom:25px;
+    font-size:1.2rem;
+}
+
+.gifs{
+    display:flex;
+    gap:25px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-bottom:25px;
+}
+
+.gifs img{
+    width:250px;
+    background:white;
+    padding:10px;
+    border-radius:12px;
+    box-shadow:0 0 20px rgba(168,85,247,.5);
+}
+
+button{
+    padding:14px 30px;
+    border:none;
+    border-radius:50px;
+    background:#a855f7;
+    color:white;
+    cursor:pointer;
+    margin:8px;
+    font-size:1rem;
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+/* Back button specific */
+.back-btn{
+    position:fixed;
+    top:16px;
+    left:16px;
+    padding:8px 14px;
+    border-radius:10px;
+    background:rgba(0,0,0,.6);
+    color:#fff;
+    border:2px solid rgba(168,85,247,.15);
+    z-index:1001;
+    font-size:0.95rem;
+}
+
+/* PAGE 2 */
+
+.envelope-wrap{
+    margin-top:30px;
+    cursor:pointer;
+}
+
+.envelope{
+    position:relative;
+    width:350px;
+    height:220px;
+    background:#9333ea;
+    border-radius:15px;
+    box-shadow:0 0 30px rgba(192,132,252,.4);
+}
+.envelope{
+    position:relative;
+    overflow:hidden;
+}
+
+.flap{
+    position:absolute;
+    width:100%;
+    height:120px;
+    background:#c084fc;
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top;
+    transition:1s;
+}
+
+.letter{
+    position:absolute;
+    width:280px;
+    left:35px;
+    top:30px;
+    background:white;
+    padding:10px;
+    border-radius:10px;
+
+    transform:translateY(150px);
+    opacity:0;
+
+    transition:
+        transform 1s ease,
+        opacity 0.6s ease;
+}
+
+.letter img{
+    width:100%;
+    border-radius:8px;
+}
+
+.open .flap{
+    transform:rotateX(180deg);
+}
+
+.open .letter{
+    transform:translateY(-130px);
+    opacity:1;
+}
+
+/* MODAL */
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.95);
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+.modal img{
+    max-width:95%;
+    max-height:95%;
+    border:4px solid #a855f7;
+    border-radius:15px;
+}
+
+.close{
+    position:absolute;
+    top:20px;
+    right:30px;
+    font-size:50px;
+    cursor:pointer;
+}
+
+/* HEARTS */
+
+.heart{
+    position:fixed;
+    color:#c084fc;
+    font-size:24px;
+    animation:floatUp 6s linear forwards;
+}
+
+@keyframes floatUp{
+    from{
+        transform:translateY(100vh);
+        opacity:1;
+    }
+
+    to{
+        transform:translateY(-100px);
+        opacity:0;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Back button (navigates between sections) - hidden on landing by default -->
+<button id="backBtn" class="back-btn hidden" onclick="goBack()" aria-label="Go back">← Back</button>
+
+<!-- PAGE 1 -->
+
+<section id="landing" class="screen">
+
+    <h1 class="title">
+        HAPPY BIRTHDAY!!!! 💜
+    </h1>
+
+    <p id="typewriter"></p>
+
+    <div class="gifs">
+        <img src="From Klickpin.com- Explore these 15 Practical travel bucket list ideas that are trending right now and still timeless enough to save for later for women who love classy-pin-id-463237511656724550.gif">
+        <img src="From Klickpin.com- Modern cozy apartment decor ideas that can help you create a more curated classy and Pinterest-worthy result for women who love classy Pinterest-pin-id-714313190878141129.gif">
+    </div>
+
+    <button id="musicBtn">
+        🎵 Play Music
+    </button>
+
+    <button onclick="goNext()">
+        Open Your Gift ✨
+    </button>
+
+</section>
+
+<!-- PAGE 2 -->
+
+<section id="envelopeScreen" class="screen hidden">
+
+    <h2>
+        Click the envelope to open your birthday letter 💌
+    </h2>
+
+    <div class="envelope-wrap" onclick="openEnvelope()">
+
+        <div id="envelope" class="envelope">
+
+            <div class="flap"></div>
+
+            <div class="letter">
+
+                <img
+                    src="bday.jpg"
+                    onclick="showImage(event)"
+                >
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- LETTER POPUP -->
+
+<div id="modal" class="modal">
+
+    <span class="close" onclick="closeModal()">
+        &times;
+    </span>
+
+    <img id="modalImg">
+
+</div>
+
+<!-- MUSIC -->
+
+<audio id="music" loop>
+    <source src="HAPPY BIRTHDAY TO YOU  PIANO INSTRUMENTAL  BEST HAPPY BITHDAY MUSIC 2021.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* TYPEWRITER */
+
+const message =
+"Someone has a special birthday message for you... 💜";
+
+let i = 0;
+
+function typeWriter(){
+
+    if(i < message.length){
+
+        document.getElementById("typewriter").innerHTML +=
+        message.charAt(i);
+
+        i++;
+
+        setTimeout(typeWriter,50);
+    }
+}
+
+typeWriter();
+
+/* CONFETTI */
+
+setInterval(()=>{
+
+    confetti({
+        particleCount:35,
+        spread:120,
+        origin:{
+            x:Math.random(),
+            y:0
+        },
+        colors:[
+            "#ffffff",
+            "#a855f7",
+            "#c084fc"
+        ]
+    });
+
+},300);
+
+/* NEXT PAGE */
+
+function goNext(){
+
+    document.getElementById("landing")
+    .classList.add("hidden");
+
+    document.getElementById("envelopeScreen")
+    .classList.remove("hidden");
+
+    // show Back button on the envelope screen
+    const back = document.getElementById("backBtn");
+    if(back) back.classList.remove("hidden");
+}
+
+/* GO BACK TO LANDING */
+function goBack(){
+
+    document.getElementById("landing")
+    .classList.remove("hidden");
+
+    document.getElementById("envelopeScreen")
+    .classList.add("hidden");
+
+    // close modal if open
+    const modal = document.getElementById("modal");
+    if(modal && modal.style.display === "flex"){
+        modal.style.display = "none";
+    }
+
+    // hide Back button when returning to landing
+    const back = document.getElementById("backBtn");
+    if(back) back.classList.add("hidden");
+}
+
+/* OPEN ENVELOPE */
+
+function openEnvelope(){
+
+    document.getElementById("envelope")
+    .classList.toggle("open");
+}
+
+/* ENLARGE LETTER */
+
+function showImage(event){
+
+    event.stopPropagation();
+
+    document.getElementById("modal")
+    .style.display = "flex";
+
+    document.getElementById("modalImg")
+    .src = event.target.src;
+}
+
+function closeModal(){
+
+    document.getElementById("modal")
+    .style.display = "none";
+}
+
+/* MUSIC */
+
+const music = document.getElementById("music");
+const musicBtn = document.getElementById("musicBtn");
+
+musicBtn.onclick = function(){
+
+    if(music.paused){
+
+        music.play();
+        musicBtn.innerHTML =
+        "⏸ Pause Music";
+
+    }else{
+
+        music.pause();
+        musicBtn.innerHTML =
+        "🎵 Play Music";
+    }
+};
+
+/* HEARTS */
+
+setInterval(()=>{
+
+    const heart =
+    document.createElement("div");
+
+    heart.className = "heart";
+
+    heart.innerHTML = "💜";
+
+    heart.style.left =
+    Math.random()*100 + "vw";
+
+    document.body.appendChild(heart);
+
+    setTimeout(()=>{
+
+        heart.remove();
+
+    },6000);
+
+},500);
+
+</script>
+
+</body>
+</html>
